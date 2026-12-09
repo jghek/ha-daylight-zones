@@ -213,7 +213,7 @@ All take `zone`: one or more zone devices.
 ### 9.3 Blueprints (in `blueprints/automation/daylight_zones/`)
 
 - **Trigger to zone action**: any trigger (a button press type, a detached Shelly input, a door contact, an event) runs one of the actions in §9.1 on the chosen zones.
-- **Sleep mode**: when a sleep-mode entity switches on, turn the chosen zones off with a fade. Zones with auto back on switched on come back by themselves.
+- **Sleep mode**: when a sleep-mode entity switches on, turn the chosen zones off with a fade. When it switches off (from on), the zones go back to auto. Zones with auto back on switched on also come back by themselves.
 
 ## 10. Configuration
 
@@ -299,7 +299,7 @@ so nobody at home notices the switch. New features are enabled afterwards. It is
 | Living room spots | `woonkamer_boekenkast` (90), `woonkamer_spots_wand` (100) | daylight 10° → 3°, morning 3° → 10° | none | later |
 | Office (new) | `kantoor_voor`, `kantoor_achter` (WW/CW template lights) | fixed 80 % | switch_off, a schedule with a 22:00–24:00 block each day | yes |
 
-- Sleep mode: the sleep-mode blueprint with `input_boolean.nightmode` turns Hallway and both Living room zones off with a 10 s fade; those zones have auto back on at solar noon. The office keeps auto back on off.
+- Sleep mode: the sleep-mode blueprint with `input_boolean.nightmode` turns Hallway and both Living room zones off with a 10 s fade and back to auto when it switches off; those zones also have auto back on at solar noon. The office keeps auto back on off.
 - The office is switched by a trigger-to-zone-action automation (detached Shelly input or door contact → toggle the office zone).
 - Removed afterwards:
   - template sensors `indoor_nightcompensation_sun`, `outdoor_nightcompensation_sun`, `nightcompensation_time`, `indoor_nightcompensation`, `outdoor_nightcompensation`;

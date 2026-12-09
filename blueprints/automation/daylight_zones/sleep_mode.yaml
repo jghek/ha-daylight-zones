@@ -2,7 +2,8 @@ blueprint:
   name: Daylight Zones – sleep mode
   description: >-
     When sleep mode switches on, turn the chosen zones off, with a fade.
-    A zone comes back on by itself if its 'Auto back on' setting is on (at solar noon or a set time).
+    When sleep mode switches off, the zones follow the sun again.
+    A zone also comes back on by itself if its 'Auto back on' setting is on (at solar noon or a set time).
   domain: automation
   source_url: https://github.com/jghek/ha-daylight-zones/blob/main/blueprints/automation/daylight_zones/sleep_mode.yaml
   input:
@@ -27,8 +28,21 @@ triggers:
   - trigger: state
     entity_id: !input sleep_entity
     to: "on"
+  - trigger: state
+    entity_id: !input sleep_entity
+    from: "on"
+    to: "off"
+    id: awake
 actions:
-  - action: daylight_zones.auto_off
-    data:
-      zone: !input zones
-      transition: !input transition
+  - if:
+      - condition: trigger
+        id: awake
+    then:
+      - action: daylight_zones.auto_on
+        data:
+          zone: !input zones
+    else:
+      - action: daylight_zones.auto_off
+        data:
+          zone: !input zones
+          transition: !input transition

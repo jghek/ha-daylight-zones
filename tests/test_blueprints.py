@@ -23,6 +23,7 @@ async def test_sleep_mode_blueprint(home, calls):
     entry = await setup_zone(home)
     install(home)
     turn_off = async_mock_service(home, "daylight_zones", "auto_off")
+    turn_on = async_mock_service(home, "daylight_zones", "auto_on")
     home.states.async_set("input_boolean.nightmode", "off")
     assert await async_setup_component(home, "automation", {"automation": [{"use_blueprint": {"path": "daylight_zones/sleep_mode.yaml", "input": {
         "sleep_entity": "input_boolean.nightmode", "zones": [device(home, entry)], "transition": 10}}}]})
@@ -30,6 +31,11 @@ async def test_sleep_mode_blueprint(home, calls):
     home.states.async_set("input_boolean.nightmode", "on")
     await home.async_block_till_done()
     assert [c.data for c in turn_off] == [{"zone": [device(home, entry)], "transition": 10}]
+    assert turn_on == []
+    home.states.async_set("input_boolean.nightmode", "off")
+    await home.async_block_till_done()
+    assert [c.data for c in turn_on] == [{"zone": [device(home, entry)]}]  # sleep mode off: the zones follow the sun again
+    assert len(turn_off) == 1
 
 
 async def test_trigger_blueprint_toggles_override_on_a_door_contact(home, calls):
